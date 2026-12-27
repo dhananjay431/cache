@@ -5,9 +5,13 @@
   "description": "A small Express-based mock SOAP API for local development.",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build:jquery": "esbuild public/jquery.js --minify --outfile=public/jquery.min.js"
   },
   "dependencies": {
     "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.7"
   }
 }
