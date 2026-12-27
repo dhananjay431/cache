@@ -1,0 +1,13 @@
+{
+  "name": "fake-soap-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small Express-based mock SOAP API for local development.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
