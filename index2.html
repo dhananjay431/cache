@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f7f4" />
+    <title>Response Cache Guide · Cache Studio</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #18251e;
+        --muted: #68766e;
+        --line: #e1e8e2;
+        --green: #24744f;
+        --green-dark: #175639;
+        --green-pale: #edf6ef;
+        --canvas: #f4f7f4;
+        --white: #fff;
+        --amber: #8b5b16;
+        --amber-pale: #fff7e9;
+        --red: #a4423e;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--canvas); color: var(--ink); line-height: 1.6; }
+      code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+      code { color: var(--green-dark); }
+      .topbar { padding: 15px max(20px, calc((100vw - 1080px) / 2)); background: var(--white); border-bottom: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.03em; }
+      .mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #cbed87; color: var(--green-dark); font-size: 18px; }
+      main { width: min(1080px, calc(100% - 40px)); margin: 0 auto; padding: 42px 0 64px; }
+      .hero { padding: 29px; border: 1px solid #dce8de; border-radius: 19px; background: linear-gradient(120deg, #fff 15%, #f0f8f1 100%); }
+      .eyebrow { color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+      h1 { margin: 7px 0 10px; font-size: clamp(34px, 6vw, 52px); line-height: 1.08; letter-spacing: -.06em; }
+      .hero p { max-width: 770px; margin: 0; color: var(--muted); }
+      .hero-note { display: inline-block; margin-top: 17px; padding: 7px 10px; border: 1px solid #dce8de; border-radius: 99px; background: #fff; color: #53645a; font-size: 11px; }
+      nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 17px 0 30px; }
+      nav a { padding: 7px 10px; border: 1px solid var(--line); border-radius: 99px; background: white; color: var(--green-dark); font-size: 11px; font-weight: 700; text-decoration: none; }
+      nav a:hover { border-color: #a7c7ae; }
+      .section-head { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin: 32px 0 13px; }
+      h2 { margin: 0; font-size: 21px; letter-spacing: -.035em; }
+      .section-head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+      .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .card { padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+      .card h3 { margin: 0 0 6px; font-size: 13px; }
+      .card p { margin: 0; color: var(--muted); font-size: 11px; }
+      .glyph { display: grid; place-items: center; width: 29px; height: 29px; margin-bottom: 10px; border-radius: 9px; background: var(--green-pale); color: var(--green); font-size: 13px; font-weight: 850; }
+      .code-card { overflow: hidden; border: 1px solid #27372d; border-radius: 14px; background: #17241d; }
+      .code-title { padding: 10px 14px; border-bottom: 1px solid #ffffff20; color: #c7d7cb; font-size: 11px; font-weight: 750; }
+      pre { overflow-x: auto; margin: 0; padding: 15px; color: #e2ece4; font-size: 11px; line-height: 1.65; tab-size: 2; }
+      pre code { color: inherit; }
+      .callout { margin-top: 13px; padding: 13px 15px; border: 1px solid #d8e9db; border-radius: 12px; background: var(--green-pale); color: #445b4b; font-size: 11px; }
+      .callout strong { color: var(--green-dark); }
+      .callout.warning { border-color: #f0dfbb; background: var(--amber-pale); color: #70562c; }
+      .callout.warning strong { color: var(--amber); }
+      .performance { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .performance .card { padding: 19px; }
+      .performance h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+      .performance ul, .limits ul { padding-left: 18px; margin: 9px 0 0; color: var(--muted); font-size: 11px; }
+      .performance li + li, .limits li + li { margin-top: 6px; }
+      .good { color: var(--green); }
+      .caution { color: var(--amber); }
+      .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; counter-reset: steps; }
+      .step { position: relative; padding: 16px 16px 16px 49px; border: 1px solid var(--line); border-radius: 13px; background: white; counter-increment: steps; }
+      .step::before { content: counter(steps); position: absolute; top: 15px; left: 15px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--green-pale); color: var(--green); font-size: 11px; font-weight: 850; }
+      .step h3 { margin: 0 0 4px; font-size: 12px; }
+      .step p { margin: 0; color: var(--muted); font-size: 11px; }
+      .limits { padding: 17px 19px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+      .limits h3 { margin: 0; font-size: 13px; }
+      .footer { padding-top: 25px; color: #849188; font-size: 10px; text-align: center; }
+      @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); } .steps { grid-template-columns: 1fr; } }
+      @media (max-width: 560px) { main { width: calc(100% - 26px); padding-top: 25px; } .hero { padding: 21px; } .grid, .performance { grid-template-columns: 1fr; } .section-head { align-items: flex-start; flex-direction: column; } }
+    </style>
+  </head>
+  <body>
+    <header class="topbar"><div class="brand"><span class="mark">↻</span> Cache Studio <span style="color: var(--muted); font-weight: 500">/ Response cache guide</span></div></header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Based on this project’s README and jQuery cache implementation</div>
+        <h1>Reuse responses.<br />Know when not to.</h1>
+        <p>This project adds an in-memory response cache to <code>$.ajax</code>. A cache hit replays a previously successful response instead of sending another request. Use it for repeatable, read-style data—not as a replacement for correct server-side caching or data freshness.</p>
+        <span class="hero-note">Default lifetime: 5 minutes · Scope: current page memory · Successful responses only</span>
+      </section>
+
+      <nav aria-label="Guide sections">
+        <a href="#features">Feature list</a><a href="#usage">How to use</a><a href="#project">This project</a><a href="#performance">Performance impact</a><a href="#limits">Limits</a>
+      </nav>
+
+      <section id="features">
+        <div class="section-head"><div><h2>Cache features</h2><p>The options, controls, and behavior available in the project build.</p></div></div>
+        <div class="grid">
+          <article class="card"><div class="glyph">5m</div><h3><code>localCache: true</code></h3><p>Opt a request into caching with the default lifetime, initially 300,000 ms (five minutes).</p></article>
+          <article class="card"><div class="glyph">TTL</div><h3><code>cacheTTL: milliseconds</code></h3><p>Opt in with a custom lifetime for that entry, such as <code>cacheTTL: 30000</code> for 30 seconds.</p></article>
+          <article class="card"><div class="glyph">↻</div><h3><code>refreshCache: true</code></h3><p>Bypass the current cached response, request the network, and replace the entry after a successful response. This option also opts in to storing it.</p></article>
+          <article class="card"><div class="glyph">key</div><h3><code>cacheKey</code></h3><p>Supply a custom key when the normal method / URL / body key is not suitable, including certain non-string request bodies.</p></article>
+          <article class="card"><div class="glyph">⚙</div><h3><code>$.ajaxSetup</code></h3><p>Set a default for GET and HEAD calls. This global default does not opt POST calls into caching; POST must opt in on its own call.</p></article>
+          <article class="card"><div class="glyph">?</div><h3><code>$.ajaxCache.has(target)</code></h3><p>Check whether a non-expired entry exists. Targets can be a URL, options object, custom key, or regular expression.</p></article>
+          <article class="card"><div class="glyph">−</div><h3><code>remove</code> and <code>clear</code></h3><p>Remove an individual matching entry with <code>remove(target)</code>, or empty the page’s entire response cache with <code>clear()</code>.</p></article>
+          <article class="card"><div class="glyph">⟳</div><h3><code>$.ajaxCache.refresh(target)</code></h3><p>Force a fresh request and replace the entry. Existing lifetime and data type are retained unless overridden.</p></article>
+          <article class="card"><div class="glyph">✓</div><h3><code>jqXHR.fromCache</code></h3><p>Check the jqXHR in a success callback to tell whether that response came from the local memory cache.</p></article>
+        </div>
+      </section>
+
+      <section id="usage">
+        <div class="section-head"><div><h2>How to use it</h2><p>Examples follow the options and management API documented by the project.</p></div></div>
+        <div class="code-card">
+          <div class="code-title">GET caching, per-request lifetime, and global GET / HEAD default</div>
+          <pre><code>// Opt this request into the 5-minute default
+$.ajax({
+  url: "/api/users",
+  dataType: "json",
+  localCache: true
+});
+
+// Use a 30-second lifetime for this request
+$.ajax({
+  url: "/api/users",
+  dataType: "json",
+  cacheTTL: 30000
+});
+
+// Default for GET and HEAD requests made through jQuery
+$.ajaxSetup({ localCache: true });</code></pre>
+        </div>
+        <div class="code-card" style="margin-top: 12px">
+          <div class="code-title">Read-style POST: pass the body to $.ajax so the cache can key on it</div>
+          <pre><code>const request = {
+  url: "/api/search",
+  method: "POST",
+  data: { q: "cache" },
+  dataType: "json",
+  localCache: true
+};
+
+$.ajax(request).done((data, _status, jqXHR) =&gt; {
+  console.log(jqXHR.fromCache ? "cache hit" : "network response", data);
+});
+
+// POST target includes both URL and the same request data
+$.ajaxCache.has(request);
+$.ajaxCache.remove(request);
+$.ajaxCache.refresh(request);</code></pre>
+        </div>
+        <div class="callout warning"><strong>POST safety:</strong> a cache hit means the POST is not sent to the server. Use this only for read-style POST operations such as searches or reports, never for create/update/payment actions. POST entries must opt in on the individual <code>$.ajax</code> call.</div>
+        <div class="code-card" style="margin-top: 12px">
+          <div class="code-title">Invalidate after a write; refresh when you need a fresh cached value</div>
+          <pre><code>// After a successful write, remove affected entries
+$.ajaxCache.remove("/api/users");
+
+// Or clear every in-memory response
+$.ajaxCache.clear();
+
+// Force a network fetch and update one cached response
+$.ajaxCache.refresh("/api/users");</code></pre>
+        </div>
+      </section>
+
+      <section id="project">
+        <div class="section-head"><div><h2>Applying this to the SOAP demo</h2><p>Consider what the operation means and what its response contains.</p></div></div>
+        <div class="steps">
+          <article class="step"><h3>Start with read-style operations</h3><p><code>GetCustomer</code> is a read-style operation in this mock service. If you opt its SOAP POST into caching, identical XML request bodies map to the same entry.</p></article>
+          <article class="step"><h3>Keep the request body in the AJAX options</h3><p>POST cache identity includes the serialized body. Pass the actual SOAP XML as <code>data</code>; if a helper drops or alters it, entries may not represent distinct requests correctly.</p></article>
+          <article class="step"><h3>Mind time-dependent responses</h3><p><code>GetStatus</code> returns <code>serverTime</code>, and <code>Echo</code> returns <code>receivedAt</code>. A cache hit returns those old values until expiry or invalidation.</p></article>
+        </div>
+        <div class="callout"><strong>Example for a read-style SOAP call:</strong> set <code>method: "POST"</code>, pass the exact XML in <code>data</code>, and opt in on that call with <code>localCache: true</code> or <code>cacheTTL</code>. Do not rely on <code>$.ajaxSetup({ localCache: true })</code> for POST.</div>
+      </section>
+
+      <section id="performance">
+        <div class="section-head"><div><h2>Performance impact in this project</h2><p>What improves on repeat requests—and what the cache costs.</p></div></div>
+        <div class="performance">
+          <article class="card"><h3><span class="good">↑</span> Potential benefits</h3><ul>
+            <li>Repeated identical eligible requests can skip a network round trip, reducing perceived wait time by more than local cache lookup/response replay for typical remote calls.</li>
+            <li>Cache hits avoid retransferring the response payload and avoid another request reaching the API server.</li>
+            <li>Views or components requesting the same data during its TTL can reuse one stored result instead of repeatedly fetching it.</li>
+            <li>Cache hits still flow through jQuery callbacks and converters, so existing success handling can continue to run.</li>
+          </ul></article>
+          <article class="card"><h3><span class="caution">↔</span> Costs and tradeoffs</h3><ul>
+            <li>The first request is not faster; it still goes to the server and pays the normal network cost.</li>
+            <li>Response data occupies browser memory until expiry, removal, clear, or page unload. This cache has no size limit, so large responses / many unique keys can increase memory use.</li>
+            <li>Cached data can be stale for up to its TTL; the cache does not automatically invalidate entries after a write.</li>
+            <li>Two identical calls made before the first response arrives are not deduplicated; both may reach the network.</li>
+            <li>Parsing and application work still happen; the improvement is mainly avoiding repeat transport and server work, not eliminating all client processing.</li>
+          </ul></article>
+        </div>
+        <div class="callout"><strong>Expected impact:</strong> most useful when the same relatively stable response is requested repeatedly within a short window. It can reduce repeat latency, bandwidth, and API load; it is not guaranteed to improve overall performance if responses are rarely reused, large, volatile, or costly to retain. Measure request counts, response sizes, hit rate, and user-perceived latency in the real app before enabling it globally.</div>
+      </section>
+
+      <section id="limits">
+        <div class="section-head"><div><h2>Important behavior and limits</h2><p>Know these before turning caching on broadly.</p></div></div>
+        <div class="limits">
+          <h3>What the implementation does</h3>
+          <ul>
+            <li>Stores only successful (2xx) GET, HEAD, and opted-in POST responses. Errors, script, JSONP, PUT, PATCH, and DELETE are not cached.</li>
+            <li>POST keys use the URL and serialized body; body property order can change the key. GET data is part of its URL-based key.</li>
+            <li>Keys use the URL as written, and request headers are not part of the key. Avoid reusing a custom key for different users, permissions, or response data.</li>
+            <li>Entries are in-memory only: they do not persist across page reloads or share between tabs, users, or server processes.</li>
+            <li>Non-string POST bodies such as FormData, Blob, or ArrayBuffer are not cached unless an explicit custom <code>cacheKey</code> is used.</li>
+            <li>The project’s jQuery <code>cache</code> option is separate; it controls jQuery’s anti-cache URL parameter behavior, not this response cache.</li>
+          </ul>
+        </div>
+      </section>
+      <footer class="footer">Guide based on the project README and its modified jQuery AJAX cache. The cache is client-side memory, not an HTTP cache or a server-side cache.</footer>
+    </main>
+  </body>
+</html>
