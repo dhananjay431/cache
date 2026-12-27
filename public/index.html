@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f7fb" />
     <title>Cache Studio · jQuery AJAX</title>
-    <script src="/jquery.js"></script>
+    <script src="/jquery.min.js"></script>
     <style>
       :root {
         color-scheme: light;
@@ -24,113 +24,580 @@
         --shadow: 0 18px 55px rgba(33, 54, 40, 0.065);
       }
 
-      * { box-sizing: border-box; }
+      * {
+        box-sizing: border-box;
+      }
       body {
         margin: 0;
         background: var(--canvas);
         color: var(--ink);
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
         font-size: 14px;
         line-height: 1.55;
       }
-      button, input, select, textarea { font: inherit; }
-      button { cursor: pointer; }
-      code, pre, .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      code,
+      pre,
+      .mono {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
       .topbar {
         height: 66px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0 max(24px, calc((100vw - 1200px) / 2));
-        background: rgba(255,255,255,.88);
+        background: rgba(255, 255, 255, 0.88);
         border-bottom: 1px solid var(--line);
       }
-      .brand { display:flex; align-items:center; gap:11px; font-weight:750; letter-spacing:-.03em; }
-      .brand-mark { display:grid; place-items:center; width:32px; height:32px; color:#163e2c; background:var(--lime); border-radius:10px; font-size:17px; }
-      .top-label { color:var(--muted); font-size:12px; }
-      main { max-width:1200px; margin:0 auto; padding:42px 24px 70px; }
-      .hero { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:28px; }
-      .eyebrow { display:flex; align-items:center; gap:8px; color:var(--green); font-weight:750; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
-      .eyebrow:before { content:""; width:8px; height:8px; border-radius:50%; background:#68b386; box-shadow:0 0 0 4px #e1f0e5; }
-      h1 { margin:10px 0 8px; font-size:clamp(32px,5vw,48px); line-height:1.08; letter-spacing:-.055em; }
-      .hero p { max-width:640px; margin:0; color:var(--muted); font-size:15px; }
-      .server-pill { flex:0 0 auto; display:flex; align-items:center; gap:9px; padding:10px 13px; border:1px solid var(--line); border-radius:999px; background:white; color:#526159; font-size:12px; }
-      .server-dot { width:8px; height:8px; background:#46a879; border-radius:50%; }
-      .workspace { display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(310px, .85fr); gap:18px; align-items:start; }
-      .panel { background:var(--paper); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); }
-      .panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:21px 23px 17px; border-bottom:1px solid var(--line); }
-      .panel-head h2 { margin:0; font-size:16px; letter-spacing:-.025em; }
-      .panel-head p { margin:4px 0 0; color:var(--muted); font-size:12px; }
-      .step { color:#9aa69e; font-size:11px; font-weight:700; letter-spacing:.1em; }
-      .panel-body { padding:21px 23px 23px; }
-      .field { display:grid; gap:7px; margin-bottom:17px; }
-      .field label, .field-label { color:#506057; font-size:11px; font-weight:750; letter-spacing:.075em; text-transform:uppercase; }
-      .input, select, textarea {
-        width:100%; color:var(--ink); background:#fbfcfb; border:1px solid #dfe6e0; border-radius:10px; outline:none;
-        transition:border-color .15s, box-shadow .15s;
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
       }
-      .input, select { min-height:42px; padding:0 12px; }
-      textarea { min-height:155px; padding:12px; resize:vertical; font-size:12px; line-height:1.55; }
-      .input:focus, select:focus, textarea:focus { border-color:#80b899; box-shadow:0 0 0 3px rgba(87,159,112,.12); }
-      .field-hint { color:#929d95; font-size:11px; }
-      .row { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
-      .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 13px; margin-bottom:16px; background:#f7faf7; border:1px solid var(--line); border-radius:11px; }
-      .toggle-copy strong { display:block; font-size:12px; }
-      .toggle-copy span { display:block; margin-top:2px; color:var(--muted); font-size:11px; }
-      .switch { position:relative; flex:0 0 auto; width:39px; height:22px; }
-      .switch input { position:absolute; opacity:0; }
-      .switch span { position:absolute; inset:0; background:#d5ded7; border-radius:99px; transition:.18s; }
-      .switch span:after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; background:white; border-radius:50%; box-shadow:0 1px 3px #0002; transition:.18s; }
-      .switch input:checked + span { background:var(--green); }
-      .switch input:checked + span:after { transform:translateX(17px); }
-      .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:5px; }
-      .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:39px; padding:0 13px; border:1px solid transparent; border-radius:10px; font-weight:700; font-size:12px; transition:transform .12s, background .12s; }
-      .btn:hover { transform:translateY(-1px); }
-      .btn-primary { color:white; background:var(--green); }
-      .btn-primary:hover { background:var(--green-dark); }
-      .btn-secondary { color:#355445; background:#f0f6f1; border-color:#dfebe1; }
-      .btn-quiet { color:#65746b; background:white; border-color:var(--line); }
-      .btn-danger { color:var(--red); background:#fff8f7; border-color:#f2dfdc; }
-      .btn-sm { min-height:32px; padding:0 10px; font-size:11px; }
-      .cache-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:15px; margin-top:17px; border-top:1px solid var(--line); }
-      .cache-tools .field-label { width:100%; margin-bottom:1px; }
-      .side-stack { display:grid; gap:18px; }
-      .cache-state { display:flex; align-items:center; gap:11px; padding:13px 14px; margin-bottom:14px; border-radius:12px; background:#f5f8f5; }
-      .state-icon { display:grid; place-items:center; flex:0 0 auto; width:34px; height:34px; border-radius:10px; color:var(--green); background:var(--mint); font-weight:800; }
-      .cache-state strong { display:block; font-size:12px; }
-      .cache-state span { display:block; color:var(--muted); font-size:11px; }
-      .output { min-height:130px; max-height:310px; overflow:auto; margin:0; padding:14px; white-space:pre-wrap; overflow-wrap:anywhere; color:#dce9df; background:#17231d; border-radius:12px; font-size:11px; line-height:1.6; }
-      .result-meta { display:flex; justify-content:space-between; gap:12px; margin:10px 1px 0; color:var(--muted); font-size:11px; }
-      .result-meta strong { color:var(--green); }
-      .api-buttons { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-      .api-buttons .btn { width:100%; }
-      .api-note { margin:13px 0 0; color:var(--muted); font-size:11px; }
-      .section-title { display:flex; align-items:center; gap:10px; margin:37px 0 15px; }
-      .section-title h2 { margin:0; font-size:18px; letter-spacing:-.03em; }
-      .section-title span { color:var(--muted); font-size:12px; }
-      .feature-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:13px; }
-      .feature { min-height:150px; padding:18px; background:white; border:1px solid var(--line); border-radius:15px; }
-      .feature-icon { display:grid; place-items:center; width:31px; height:31px; margin-bottom:11px; border-radius:9px; color:var(--green); background:var(--mint); font-size:14px; font-weight:800; }
-      .feature h3 { margin:0 0 5px; font-size:13px; }
-      .feature p { margin:0; color:var(--muted); font-size:11px; line-height:1.6; }
-      .feature code { padding:2px 4px; color:#3a634c; background:#f0f6f1; border-radius:4px; font-size:10px; }
-      .callout { display:grid; grid-template-columns:1.1fr 1fr; gap:22px; padding:21px 23px; background:#f0f5ee; border:1px solid #e2ebdf; border-radius:16px; }
-      .callout h3 { margin:0 0 7px; font-size:14px; }
-      .callout p { margin:0; color:#647168; font-size:12px; }
-      .callout ul { display:grid; grid-template-columns:1fr 1fr; gap:7px 17px; padding:0; margin:0; list-style:none; color:#59675e; font-size:11px; }
-      .callout li:before { content:"✓"; margin-right:7px; color:var(--green); font-weight:800; }
-      .log { display:grid; gap:7px; margin-top:12px; }
-      .log-line { display:flex; gap:10px; padding:9px 11px; background:#fafbfa; border:1px solid var(--line); border-radius:9px; color:#65736a; font-size:11px; }
-      .log-line time { flex:0 0 auto; color:#9aa59d; font-family:monospace; }
-      .footer { padding-top:25px; color:#98a39b; text-align:center; font-size:11px; }
-      @media (max-width:850px) { .workspace { grid-template-columns:1fr; } .side-stack { grid-template-columns:1fr 1fr; } .feature-grid { grid-template-columns:repeat(2,1fr); } }
-      @media (max-width:600px) { main { padding:30px 15px 48px; } .topbar { padding:0 15px; } .top-label { display:none; } .hero { align-items:flex-start; flex-direction:column; } .panel-head, .panel-body { padding-left:17px; padding-right:17px; } .side-stack, .feature-grid, .callout { grid-template-columns:1fr; } .row { grid-template-columns:1fr; gap:0; } .callout ul { grid-template-columns:1fr; } }
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        color: #163e2c;
+        background: var(--lime);
+        border-radius: 10px;
+        font-size: 17px;
+      }
+      .top-label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 42px 24px 70px;
+      }
+      .hero {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 28px;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--green);
+        font-weight: 750;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .eyebrow:before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #68b386;
+        box-shadow: 0 0 0 4px #e1f0e5;
+      }
+      h1 {
+        margin: 10px 0 8px;
+        font-size: clamp(32px, 5vw, 48px);
+        line-height: 1.08;
+        letter-spacing: -0.055em;
+      }
+      .hero p {
+        max-width: 640px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .server-pill {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 13px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: white;
+        color: #526159;
+        font-size: 12px;
+      }
+      .server-dot {
+        width: 8px;
+        height: 8px;
+        background: #46a879;
+        border-radius: 50%;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.85fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .panel {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+      }
+      .panel-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 21px 23px 17px;
+        border-bottom: 1px solid var(--line);
+      }
+      .panel-head h2 {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: -0.025em;
+      }
+      .panel-head p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .step {
+        color: #9aa69e;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+      }
+      .panel-body {
+        padding: 21px 23px 23px;
+      }
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-bottom: 17px;
+      }
+      .field label,
+      .field-label {
+        color: #506057;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.075em;
+        text-transform: uppercase;
+      }
+      .input,
+      select,
+      textarea {
+        width: 100%;
+        color: var(--ink);
+        background: #fbfcfb;
+        border: 1px solid #dfe6e0;
+        border-radius: 10px;
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .input,
+      select {
+        min-height: 42px;
+        padding: 0 12px;
+      }
+      textarea {
+        min-height: 155px;
+        padding: 12px;
+        resize: vertical;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: #80b899;
+        box-shadow: 0 0 0 3px rgba(87, 159, 112, 0.12);
+      }
+      .field-hint {
+        color: #929d95;
+        font-size: 11px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 13px;
+        margin-bottom: 16px;
+        background: #f7faf7;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+      }
+      .toggle-copy strong {
+        display: block;
+        font-size: 12px;
+      }
+      .toggle-copy span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .switch {
+        position: relative;
+        flex: 0 0 auto;
+        width: 39px;
+        height: 22px;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+      }
+      .switch span {
+        position: absolute;
+        inset: 0;
+        background: #d5ded7;
+        border-radius: 99px;
+        transition: 0.18s;
+      }
+      .switch span:after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        background: white;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px #0002;
+        transition: 0.18s;
+      }
+      .switch input:checked + span {
+        background: var(--green);
+      }
+      .switch input:checked + span:after {
+        transform: translateX(17px);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 5px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 39px;
+        padding: 0 13px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 12px;
+        transition:
+          transform 0.12s,
+          background 0.12s;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+      .btn-primary {
+        color: white;
+        background: var(--green);
+      }
+      .btn-primary:hover {
+        background: var(--green-dark);
+      }
+      .btn-secondary {
+        color: #355445;
+        background: #f0f6f1;
+        border-color: #dfebe1;
+      }
+      .btn-quiet {
+        color: #65746b;
+        background: white;
+        border-color: var(--line);
+      }
+      .btn-danger {
+        color: var(--red);
+        background: #fff8f7;
+        border-color: #f2dfdc;
+      }
+      .btn-sm {
+        min-height: 32px;
+        padding: 0 10px;
+        font-size: 11px;
+      }
+      .cache-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding-top: 15px;
+        margin-top: 17px;
+        border-top: 1px solid var(--line);
+      }
+      .cache-tools .field-label {
+        width: 100%;
+        margin-bottom: 1px;
+      }
+      .side-stack {
+        display: grid;
+        gap: 18px;
+      }
+      .cache-state {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 13px 14px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        background: #f5f8f5;
+      }
+      .state-icon {
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        color: var(--green);
+        background: var(--mint);
+        font-weight: 800;
+      }
+      .cache-state strong {
+        display: block;
+        font-size: 12px;
+      }
+      .cache-state span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .output {
+        min-height: 130px;
+        max-height: 310px;
+        overflow: auto;
+        margin: 0;
+        padding: 14px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #dce9df;
+        background: #17231d;
+        border-radius: 12px;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .result-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 10px 1px 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .result-meta strong {
+        color: var(--green);
+      }
+      .api-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .api-buttons .btn {
+        width: 100%;
+      }
+      .api-note {
+        margin: 13px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 37px 0 15px;
+      }
+      .section-title h2 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: -0.03em;
+      }
+      .section-title span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 13px;
+      }
+      .feature {
+        min-height: 150px;
+        padding: 18px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+      }
+      .feature-icon {
+        display: grid;
+        place-items: center;
+        width: 31px;
+        height: 31px;
+        margin-bottom: 11px;
+        border-radius: 9px;
+        color: var(--green);
+        background: var(--mint);
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .feature h3 {
+        margin: 0 0 5px;
+        font-size: 13px;
+      }
+      .feature p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .feature code {
+        padding: 2px 4px;
+        color: #3a634c;
+        background: #f0f6f1;
+        border-radius: 4px;
+        font-size: 10px;
+      }
+      .callout {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 22px;
+        padding: 21px 23px;
+        background: #f0f5ee;
+        border: 1px solid #e2ebdf;
+        border-radius: 16px;
+      }
+      .callout h3 {
+        margin: 0 0 7px;
+        font-size: 14px;
+      }
+      .callout p {
+        margin: 0;
+        color: #647168;
+        font-size: 12px;
+      }
+      .callout ul {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px 17px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        color: #59675e;
+        font-size: 11px;
+      }
+      .callout li:before {
+        content: "✓";
+        margin-right: 7px;
+        color: var(--green);
+        font-weight: 800;
+      }
+      .log {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+      .log-line {
+        display: flex;
+        gap: 10px;
+        padding: 9px 11px;
+        background: #fafbfa;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: #65736a;
+        font-size: 11px;
+      }
+      .log-line time {
+        flex: 0 0 auto;
+        color: #9aa59d;
+        font-family: monospace;
+      }
+      .footer {
+        padding-top: 25px;
+        color: #98a39b;
+        text-align: center;
+        font-size: 11px;
+      }
+      @media (max-width: 850px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        .side-stack {
+          grid-template-columns: 1fr 1fr;
+        }
+        .feature-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        main {
+          padding: 30px 15px 48px;
+        }
+        .topbar {
+          padding: 0 15px;
+        }
+        .top-label {
+          display: none;
+        }
+        .hero {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .panel-head,
+        .panel-body {
+          padding-left: 17px;
+          padding-right: 17px;
+        }
+        .side-stack,
+        .feature-grid,
+        .callout {
+          grid-template-columns: 1fr;
+        }
+        .row {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .callout ul {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">↻</span><span>Cache Studio</span></div>
-      <div class="top-label">jQuery AJAX response cache · interactive guide</div>
+      <div class="brand">
+        <span class="brand-mark">↻</span><span>Cache Studio</span>
+      </div>
+      <div class="top-label">
+        jQuery AJAX response cache · interactive guide
+      </div>
     </header>
 
     <main>
@@ -138,15 +605,26 @@
         <div>
           <div class="eyebrow">Understand it by trying it</div>
           <h1>Make every request<br />count less.</h1>
-          <p>Explore the in-memory response cache, send real requests to the local SOAP API, and see whether a response came from the network or your browser.</p>
+          <p>
+            Explore the in-memory response cache, send real requests to the
+            local SOAP API, and see whether a response came from the network or
+            your browser.
+          </p>
         </div>
-        <div class="server-pill"><span class="server-dot"></span> API demo · same origin</div>
+        <div class="server-pill">
+          <span class="server-dot"></span> API demo · same origin
+        </div>
       </section>
 
       <section class="workspace" aria-label="Interactive cache playground">
         <article class="panel">
           <div class="panel-head">
-            <div><h2>Request playground</h2><p>Run a SOAP call, then run it again to compare cache behavior.</p></div>
+            <div>
+              <h2>Request playground</h2>
+              <p>
+                Run a SOAP call, then run it again to compare cache behavior.
+              </p>
+            </div>
             <span class="step">01 / REQUEST</span>
           </div>
           <div class="panel-body">
@@ -161,7 +639,12 @@
               </div>
               <div class="field" id="value-field">
                 <label id="value-label" for="value">Customer ID</label>
-                <input class="input" id="value" value="1001" autocomplete="off" />
+                <input
+                  class="input"
+                  id="value"
+                  value="1001"
+                  autocomplete="off"
+                />
               </div>
             </div>
 
@@ -171,42 +654,78 @@
                 <select id="cache-mode">
                   <option value="localCache">localCache · default TTL</option>
                   <option value="cacheTTL">cacheTTL · custom lifetime</option>
-                  <option value="refreshCache">refreshCache · force network</option>
+                  <option value="refreshCache">
+                    refreshCache · force network
+                  </option>
                   <option value="none">No local response cache</option>
                 </select>
               </div>
               <div class="field" id="ttl-field">
                 <label for="ttl">Lifetime (milliseconds)</label>
-                <input class="input" id="ttl" type="number" min="1" step="1000" value="30000" />
+                <input
+                  class="input"
+                  id="ttl"
+                  type="number"
+                  min="1"
+                  step="1000"
+                  value="30000"
+                />
               </div>
             </div>
 
             <label class="toggle-row" for="custom-key">
-              <span class="toggle-copy"><strong>Use a custom cache key</strong><span>Same key shares an entry, even across URLs.</span></span>
-              <span class="switch"><input id="custom-key" type="checkbox" /><span></span></span>
+              <span class="toggle-copy"
+                ><strong>Use a custom cache key</strong
+                ><span>Same key shares an entry, even across URLs.</span></span
+              >
+              <span class="switch"
+                ><input id="custom-key" type="checkbox" /><span></span
+              ></span>
             </label>
             <div class="field" id="key-field" hidden>
               <label for="key">Custom key</label>
-              <input class="input" id="key" value="demo-customer" autocomplete="off" />
+              <input
+                class="input"
+                id="key"
+                value="demo-customer"
+                autocomplete="off"
+              />
             </div>
 
             <div class="field">
               <label for="request-body">SOAP request body</label>
               <textarea id="request-body" spellcheck="false"></textarea>
-              <span class="field-hint">POST cache entries use the URL + exact serialized body. Change the request value to create a different entry.</span>
+              <span class="field-hint"
+                >POST cache entries use the URL + exact serialized body. Change
+                the request value to create a different entry.</span
+              >
             </div>
 
             <div class="actions">
-              <button class="btn btn-primary" id="send-request">↗ &nbsp;Send request</button>
-              <button class="btn btn-secondary" id="repeat-request">⟳ &nbsp;Send again</button>
-              <button class="btn btn-quiet" id="force-refresh">⟲ &nbsp;Force refresh</button>
+              <button class="btn btn-primary" id="send-request">
+                ↗ &nbsp;Send request
+              </button>
+              <button class="btn btn-secondary" id="repeat-request">
+                ⟳ &nbsp;Send again
+              </button>
+              <button class="btn btn-quiet" id="force-refresh">
+                ⟲ &nbsp;Force refresh
+              </button>
             </div>
             <div class="cache-tools">
               <span class="field-label">Cache controls</span>
-              <button class="btn btn-sm btn-secondary" id="check-cache">Check this entry</button>
-              <button class="btn btn-sm btn-quiet" id="remove-cache">Remove this entry</button>
-              <button class="btn btn-sm btn-danger" id="clear-cache">Clear all cache</button>
-              <button class="btn btn-sm btn-quiet" id="set-global">Set default TTL: 5 min</button>
+              <button class="btn btn-sm btn-secondary" id="check-cache">
+                Check this entry
+              </button>
+              <button class="btn btn-sm btn-quiet" id="remove-cache">
+                Remove this entry
+              </button>
+              <button class="btn btn-sm btn-danger" id="clear-cache">
+                Clear all cache
+              </button>
+              <button class="btn btn-sm btn-quiet" id="set-global">
+                Set default TTL: 5 min
+              </button>
             </div>
           </div>
         </article>
@@ -214,51 +733,172 @@
         <div class="side-stack">
           <article class="panel">
             <div class="panel-head">
-              <div><h2>Latest response</h2><p>Network status and parsed SOAP payload.</p></div>
+              <div>
+                <h2>Latest response</h2>
+                <p>Network status and parsed SOAP payload.</p>
+              </div>
               <span class="step">02 / RESULT</span>
             </div>
             <div class="panel-body">
-              <div class="cache-state" id="cache-state"><span class="state-icon">↗</span><div><strong>Ready to try</strong><span>Send a request to see where it comes from.</span></div></div>
-              <pre class="output" id="response-output">No request has been sent yet.</pre>
-              <div class="result-meta"><span id="status-output">Waiting for a request</span><span id="duration-output">—</span></div>
+              <div class="cache-state" id="cache-state">
+                <span class="state-icon">↗</span>
+                <div>
+                  <strong>Ready to try</strong
+                  ><span>Send a request to see where it comes from.</span>
+                </div>
+              </div>
+              <pre class="output" id="response-output">
+No request has been sent yet.</pre
+              >
+              <div class="result-meta">
+                <span id="status-output">Waiting for a request</span
+                ><span id="duration-output">—</span>
+              </div>
             </div>
           </article>
 
           <article class="panel">
             <div class="panel-head">
-              <div><h2>Check the API</h2><p>Try the server’s discovery endpoints.</p></div>
+              <div>
+                <h2>Check the API</h2>
+                <p>Try the server’s discovery endpoints.</p>
+              </div>
               <span class="step">03 / API</span>
             </div>
             <div class="panel-body">
               <div class="api-buttons">
-                <button class="btn btn-secondary api-check" data-url="/soap">GET /soap</button>
-                <button class="btn btn-secondary api-check" data-url="/soap?wsdl">GET WSDL</button>
-                <button class="btn btn-secondary api-check" data-url="/openapi.json">GET OpenAPI</button>
-                <button class="btn btn-quiet" id="clear-log">Clear activity</button>
+                <button class="btn btn-secondary api-check" data-url="/soap">
+                  GET /soap
+                </button>
+                <button
+                  class="btn btn-secondary api-check"
+                  data-url="/soap?wsdl"
+                >
+                  GET WSDL
+                </button>
+                <button
+                  class="btn btn-secondary api-check"
+                  data-url="/openapi.json"
+                >
+                  GET OpenAPI
+                </button>
+                <button class="btn btn-quiet" id="clear-log">
+                  Clear activity
+                </button>
               </div>
-              <p class="api-note">API health checks use ordinary GET calls (not the jQuery response cache), so you can inspect the live server response.</p>
-              <div class="log" id="activity-log" aria-live="polite"><div class="log-line"><time>READY</time><span>Waiting for your first action.</span></div></div>
+              <p class="api-note">
+                API health checks use ordinary GET calls (not the jQuery
+                response cache), so you can inspect the live server response.
+              </p>
+              <div class="log" id="activity-log" aria-live="polite">
+                <div class="log-line">
+                  <time>READY</time><span>Waiting for your first action.</span>
+                </div>
+              </div>
             </div>
           </article>
         </div>
       </section>
 
-      <div class="section-title"><h2>Cache options, clearly explained</h2><span>Based on the project README</span></div>
+      <div class="section-title">
+        <h2>Cache options, clearly explained</h2>
+        <span>Based on the project README</span>
+      </div>
       <section class="feature-grid" aria-label="Cache feature explanations">
-        <article class="feature"><div class="feature-icon">5m</div><h3><code>localCache: true</code></h3><p>Opts into response caching for this request. Uses <code>$.ajaxCache.defaultTTL</code>, which starts at five minutes (300,000 ms).</p></article>
-        <article class="feature"><div class="feature-icon">⌛</div><h3><code>cacheTTL: milliseconds</code></h3><p>Opts in with a per-entry lifetime. For example, <code>cacheTTL: 30000</code> keeps a successful response for 30 seconds.</p></article>
-        <article class="feature"><div class="feature-icon">↻</div><h3><code>refreshCache: true</code></h3><p>Skips the cached response, calls the network, and stores a successful result. By itself, it also opts the request into caching.</p></article>
-        <article class="feature"><div class="feature-icon">⌕</div><h3><code>cacheKey: "name"</code></h3><p>Uses your own key in place of the generated method / URL / body key. Useful for non-string bodies, but avoid reusing a key for unrelated data.</p></article>
-        <article class="feature"><div class="feature-icon">⚙</div><h3><code>$.ajaxSetup({ localCache: true })</code></h3><p>Sets a default for GET and HEAD requests. POST calls must opt in individually using <code>localCache</code>, <code>cacheTTL</code>, or <code>refreshCache</code>.</p></article>
-        <article class="feature"><div class="feature-icon">≠</div><h3><code>cache</code> is different</h3><p>The existing jQuery <code>cache</code> option is unchanged. It controls the anti-cache URL parameter for HTTP caching, not this in-memory response cache.</p></article>
-        <article class="feature"><div class="feature-icon">?</div><h3><code>$.ajaxCache.has(target)</code></h3><p>Returns whether a live entry exists. Accepts a URL, an AJAX options object, a custom key, or a regular expression.</p></article>
-        <article class="feature"><div class="feature-icon">−</div><h3><code>remove(target)</code> &amp; <code>clear()</code></h3><p>Remove one entry with a URL/options/custom key, or match many URLs with a regex. <code>clear()</code> empties the entire page cache.</p></article>
-        <article class="feature"><div class="feature-icon">⟳</div><h3><code>$.ajaxCache.refresh(target)</code></h3><p>Convenience method that makes a network request and replaces the entry. Keeps its existing lifetime unless you supply a new <code>cacheTTL</code>.</p></article>
+        <article class="feature">
+          <div class="feature-icon">5m</div>
+          <h3><code>localCache: true</code></h3>
+          <p>
+            Opts into response caching for this request. Uses
+            <code>$.ajaxCache.defaultTTL</code>, which starts at five minutes
+            (300,000 ms).
+          </p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">⌛</div>
+          <h3><code>cacheTTL: milliseconds</code></h3>
+          <p>
+            Opts in with a per-entry lifetime. For example,
+            <code>cacheTTL: 30000</code> keeps a successful response for 30
+            seconds.
+          </p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">↻</div>
+          <h3><code>refreshCache: true</code></h3>
+          <p>
+            Skips the cached response, calls the network, and stores a
+            successful result. By itself, it also opts the request into caching.
+          </p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">⌕</div>
+          <h3><code>cacheKey: "name"</code></h3>
+          <p>
+            Uses your own key in place of the generated method / URL / body key.
+            Useful for non-string bodies, but avoid reusing a key for unrelated
+            data.
+          </p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">⚙</div>
+          <h3><code>$.ajaxSetup({ localCache: true })</code></h3>
+          <p>
+            Sets a default for GET and HEAD requests. POST calls must opt in
+            individually using <code>localCache</code>, <code>cacheTTL</code>,
+            or <code>refreshCache</code>.
+          </p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">≠</div>
+          <h3><code>cache</code> is different</h3>
+          <p>
+            The existing jQuery <code>cache</code> option is unchanged. It
+            controls the anti-cache URL parameter for HTTP caching, not this
+            in-memory response cache.
+          </p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">?</div>
+          <h3><code>$.ajaxCache.has(target)</code></h3>
+          <p>
+            Returns whether a live entry exists. Accepts a URL, an AJAX options
+            object, a custom key, or a regular expression.
+          </p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">−</div>
+          <h3><code>remove(target)</code> &amp; <code>clear()</code></h3>
+          <p>
+            Remove one entry with a URL/options/custom key, or match many URLs
+            with a regex. <code>clear()</code> empties the entire page cache.
+          </p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">⟳</div>
+          <h3><code>$.ajaxCache.refresh(target)</code></h3>
+          <p>
+            Convenience method that makes a network request and replaces the
+            entry. Keeps its existing lifetime unless you supply a new
+            <code>cacheTTL</code>.
+          </p>
+        </article>
       </section>
 
-      <div class="section-title"><h2>What gets cached?</h2><span>Know the boundaries before opting in</span></div>
+      <div class="section-title">
+        <h2>What gets cached?</h2>
+        <span>Know the boundaries before opting in</span>
+      </div>
       <section class="callout">
-        <div><h3>Successful, read-style requests only</h3><p>Successful (2xx) GET, HEAD, and opted-in POST responses can be cached. Script and JSONP are excluded; PUT, PATCH, DELETE, errors, and failed refresh responses are not stored. A cached POST hit does not contact the server, so don’t use it for writes.</p></div>
+        <div>
+          <h3>Successful, read-style requests only</h3>
+          <p>
+            Successful (2xx) GET, HEAD, and opted-in POST responses can be
+            cached. Script and JSONP are excluded; PUT, PATCH, DELETE, errors,
+            and failed refresh responses are not stored. A cached POST hit does
+            not contact the server, so don’t use it for writes.
+          </p>
+        </div>
         <ul>
           <li>POST keys include the exact sent body</li>
           <li>Body property order can change the key</li>
@@ -270,7 +910,10 @@
           <li>Inspect <code>jqXHR.fromCache</code> per call</li>
         </ul>
       </section>
-      <div class="footer">Response cache is local to this page session. Refreshing the page starts with an empty cache.</div>
+      <div class="footer">
+        Response cache is local to this page session. Refreshing the page starts
+        with an empty cache.
+      </div>
     </main>
 
     <script>
@@ -287,12 +930,23 @@
         let logEntries = [];
 
         function soapEnvelope(name, value) {
-          const safeValue = String(value).replace(/[<>&"']/g, (char) => ({
-            "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;",
-          })[char]);
-          const payload = name === "GetCustomer"
-            ? `<tns:customerId>${safeValue}</tns:customerId>`
-            : name === "Echo" ? `<tns:message>${safeValue}</tns:message>` : "";
+          const safeValue = String(value).replace(
+            /[<>&"']/g,
+            (char) =>
+              ({
+                "<": "&lt;",
+                ">": "&gt;",
+                "&": "&amp;",
+                '"': "&quot;",
+                "'": "&apos;",
+              })[char],
+          );
+          const payload =
+            name === "GetCustomer"
+              ? `<tns:customerId>${safeValue}</tns:customerId>`
+              : name === "Echo"
+                ? `<tns:message>${safeValue}</tns:message>`
+                : "";
           return `<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://example.com/fake-soap"><soap:Body><tns:${name}>${payload}</tns:${name}></soap:Body></soap:Envelope>`;
         }
 
@@ -300,10 +954,19 @@
           const name = operation.value;
           const isStatus = name === "GetStatus";
           byId("value-field").hidden = isStatus;
-          byId("value-label").textContent = name === "Echo" ? "Message" : "Customer ID";
-          if (name === "Echo" && valueInput.value === "1001") valueInput.value = "Hello from Cache Studio";
-          if (name === "GetCustomer" && valueInput.value === "Hello from Cache Studio") valueInput.value = "1001";
-          requestBody.value = soapEnvelope(name, isStatus ? "" : valueInput.value);
+          byId("value-label").textContent =
+            name === "Echo" ? "Message" : "Customer ID";
+          if (name === "Echo" && valueInput.value === "1001")
+            valueInput.value = "Hello from Cache Studio";
+          if (
+            name === "GetCustomer" &&
+            valueInput.value === "Hello from Cache Studio"
+          )
+            valueInput.value = "1001";
+          requestBody.value = soapEnvelope(
+            name,
+            isStatus ? "" : valueInput.value,
+          );
         }
 
         function currentOptions(overrides = {}) {
@@ -318,13 +981,19 @@
           if (mode === "localCache") options.localCache = true;
           if (mode === "cacheTTL") {
             const ttl = Number(byId("ttl").value);
-            if (!Number.isFinite(ttl) || ttl <= 0) throw new Error("Enter a cache lifetime greater than 0 milliseconds.");
+            if (!Number.isFinite(ttl) || ttl <= 0)
+              throw new Error(
+                "Enter a cache lifetime greater than 0 milliseconds.",
+              );
             options.cacheTTL = ttl;
           }
           if (mode === "refreshCache") options.refreshCache = true;
           if (byId("custom-key").checked) {
             const key = byId("key").value.trim();
-            if (!key) throw new Error("Enter a custom cache key, or turn the option off.");
+            if (!key)
+              throw new Error(
+                "Enter a custom cache key, or turn the option off.",
+              );
             options.cacheKey = key;
           }
           return Object.assign(options, overrides);
@@ -337,22 +1006,44 @@
         }
 
         function record(message) {
-          const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          const time = new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          });
           logEntries.unshift({ time, message });
           logEntries = logEntries.slice(0, 5);
-          activityLog.innerHTML = logEntries.map((entry) => `<div class="log-line"><time>${entry.time}</time><span>${escapeHtml(entry.message)}</span></div>`).join("");
+          activityLog.innerHTML = logEntries
+            .map(
+              (entry) =>
+                `<div class="log-line"><time>${entry.time}</time><span>${escapeHtml(entry.message)}</span></div>`,
+            )
+            .join("");
         }
 
         function escapeHtml(text) {
-          return String(text).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+          return String(text).replace(
+            /[&<>"']/g,
+            (char) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[char],
+          );
         }
 
         function showState(title, detail, cached) {
-          byId("cache-state").innerHTML = `<span class="state-icon">${cached ? "✓" : "↗"}</span><div><strong>${escapeHtml(title)}</strong><span>${escapeHtml(detail)}</span></div>`;
+          byId("cache-state").innerHTML =
+            `<span class="state-icon">${cached ? "✓" : "↗"}</span><div><strong>${escapeHtml(title)}</strong><span>${escapeHtml(detail)}</span></div>`;
         }
 
         function prettyXml(xml) {
-          return new XMLSerializer().serializeToString(xml).replace(/></g, ">\n<");
+          return new XMLSerializer()
+            .serializeToString(xml)
+            .replace(/></g, ">\n<");
         }
 
         function sendRequest({ refresh = false } = {}) {
@@ -369,81 +1060,136 @@
           byId("status-output").textContent = "Request in progress";
           byId("duration-output").textContent = "…";
           const xhr = $.ajax(options);
-          xhr.done((response, _status, jqXHR) => {
-            const elapsed = Math.round(performance.now() - startedAt);
-            const fromCache = Boolean(jqXHR.fromCache);
-            output.textContent = prettyXml(response);
-            byId("status-output").innerHTML = `HTTP ${jqXHR.status} · <strong>${fromCache ? "CACHE HIT" : "NETWORK"}</strong>`;
-            byId("duration-output").textContent = `${elapsed} ms`;
-            showState(fromCache ? "Served from memory cache" : "Fresh network response", fromCache ? "The server was not contacted for this hit." : "Successful response is now eligible for caching.", fromCache);
-            record(`${options.method} ${options.url} · ${fromCache ? "cache hit" : "network"} · HTTP ${jqXHR.status}`);
-          }).fail((jqXHR, status, error) => {
-            const elapsed = Math.round(performance.now() - startedAt);
-            output.textContent = jqXHR.responseText || error || status || "Request failed";
-            byId("status-output").textContent = `HTTP ${jqXHR.status || "—"} · ${status}`;
-            byId("duration-output").textContent = `${elapsed} ms`;
-            showState("Request failed", String(error || status || "Unknown error"), false);
-            record(`${options.method} ${options.url} · error: ${error || status}`);
-          });
+          xhr
+            .done((response, _status, jqXHR) => {
+              const elapsed = Math.round(performance.now() - startedAt);
+              const fromCache = Boolean(jqXHR.fromCache);
+              output.textContent = prettyXml(response);
+              byId("status-output").innerHTML =
+                `HTTP ${jqXHR.status} · <strong>${fromCache ? "CACHE HIT" : "NETWORK"}</strong>`;
+              byId("duration-output").textContent = `${elapsed} ms`;
+              showState(
+                fromCache
+                  ? "Served from memory cache"
+                  : "Fresh network response",
+                fromCache
+                  ? "The server was not contacted for this hit."
+                  : "Successful response is now eligible for caching.",
+                fromCache,
+              );
+              record(
+                `${options.method} ${options.url} · ${fromCache ? "cache hit" : "network"} · HTTP ${jqXHR.status}`,
+              );
+            })
+            .fail((jqXHR, status, error) => {
+              const elapsed = Math.round(performance.now() - startedAt);
+              output.textContent =
+                jqXHR.responseText || error || status || "Request failed";
+              byId("status-output").textContent =
+                `HTTP ${jqXHR.status || "—"} · ${status}`;
+              byId("duration-output").textContent = `${elapsed} ms`;
+              showState(
+                "Request failed",
+                String(error || status || "Unknown error"),
+                false,
+              );
+              record(
+                `${options.method} ${options.url} · error: ${error || status}`,
+              );
+            });
         }
 
         function checkCache() {
           const target = cacheTarget();
-          if (!target) return record("Send a request before checking its cache entry.");
+          if (!target)
+            return record("Send a request before checking its cache entry.");
           const exists = $.ajaxCache.has(target);
-          showState(exists ? "Live cache entry found" : "No live cache entry", exists ? "The matching response is available until its TTL expires." : "Send a cache-enabled request to create an entry.", exists);
+          showState(
+            exists ? "Live cache entry found" : "No live cache entry",
+            exists
+              ? "The matching response is available until its TTL expires."
+              : "Send a cache-enabled request to create an entry.",
+            exists,
+          );
           record(`Cache check · ${exists ? "entry exists" : "no live entry"}`);
         }
 
         operation.addEventListener("change", syncRequestBody);
         valueInput.addEventListener("input", syncRequestBody);
-        byId("custom-key").addEventListener("change", () => { byId("key-field").hidden = !byId("custom-key").checked; });
-        cacheMode.addEventListener("change", () => { byId("ttl-field").hidden = cacheMode.value !== "cacheTTL"; });
+        byId("custom-key").addEventListener("change", () => {
+          byId("key-field").hidden = !byId("custom-key").checked;
+        });
+        cacheMode.addEventListener("change", () => {
+          byId("ttl-field").hidden = cacheMode.value !== "cacheTTL";
+        });
         byId("send-request").addEventListener("click", () => sendRequest());
         byId("repeat-request").addEventListener("click", () => sendRequest());
-        byId("force-refresh").addEventListener("click", () => sendRequest({ refresh: true }));
+        byId("force-refresh").addEventListener("click", () =>
+          sendRequest({ refresh: true }),
+        );
         byId("check-cache").addEventListener("click", checkCache);
         byId("remove-cache").addEventListener("click", () => {
           const target = cacheTarget();
-          if (!target) return record("Send a request before removing an entry.");
+          if (!target)
+            return record("Send a request before removing an entry.");
           const count = $.ajaxCache.remove(target);
-          showState("Cache entry removed", `${count} matching ${count === 1 ? "entry" : "entries"} removed.`, false);
+          showState(
+            "Cache entry removed",
+            `${count} matching ${count === 1 ? "entry" : "entries"} removed.`,
+            false,
+          );
           record(`Removed ${count} cache ${count === 1 ? "entry" : "entries"}`);
         });
         byId("clear-cache").addEventListener("click", () => {
           $.ajaxCache.clear();
-          showState("Cache cleared", "All in-memory response entries were removed.", false);
+          showState(
+            "Cache cleared",
+            "All in-memory response entries were removed.",
+            false,
+          );
           record("Cleared the entire page cache");
         });
         byId("set-global").addEventListener("click", () => {
           $.ajaxCache.defaultTTL = 300000;
           record("Default cache lifetime set to 300,000 ms (5 minutes)");
         });
-        byId("clear-log").addEventListener("click", () => { logEntries = []; record("Activity cleared"); });
+        byId("clear-log").addEventListener("click", () => {
+          logEntries = [];
+          record("Activity cleared");
+        });
 
-        document.querySelectorAll(".api-check").forEach((button) => button.addEventListener("click", async () => {
-          const url = button.dataset.url;
-          button.disabled = true;
-          const oldText = button.textContent;
-          button.textContent = "Checking…";
-          try {
-            const response = await fetch(url, { cache: "no-store" });
-            const body = await response.text();
-            const summary = body.length > 350 ? `${body.slice(0, 350)}…` : body;
-            output.textContent = summary;
-            byId("status-output").textContent = `HTTP ${response.status} · GET ${url}`;
-            byId("duration-output").textContent = response.headers.get("content-type") || "API check";
-            showState(response.ok ? "API responded" : "API returned an error", `GET ${url} · HTTP ${response.status}`, false);
-            record(`GET ${url} · HTTP ${response.status}`);
-          } catch (error) {
-            output.textContent = error.message;
-            showState("Could not reach API", error.message, false);
-            record(`GET ${url} · ${error.message}`);
-          } finally {
-            button.disabled = false;
-            button.textContent = oldText;
-          }
-        }));
+        document.querySelectorAll(".api-check").forEach((button) =>
+          button.addEventListener("click", async () => {
+            const url = button.dataset.url;
+            button.disabled = true;
+            const oldText = button.textContent;
+            button.textContent = "Checking…";
+            try {
+              const response = await fetch(url, { cache: "no-store" });
+              const body = await response.text();
+              const summary =
+                body.length > 350 ? `${body.slice(0, 350)}…` : body;
+              output.textContent = summary;
+              byId("status-output").textContent =
+                `HTTP ${response.status} · GET ${url}`;
+              byId("duration-output").textContent =
+                response.headers.get("content-type") || "API check";
+              showState(
+                response.ok ? "API responded" : "API returned an error",
+                `GET ${url} · HTTP ${response.status}`,
+                false,
+              );
+              record(`GET ${url} · HTTP ${response.status}`);
+            } catch (error) {
+              output.textContent = error.message;
+              showState("Could not reach API", error.message, false);
+              record(`GET ${url} · ${error.message}`);
+            } finally {
+              button.disabled = false;
+              button.textContent = oldText;
+            }
+          }),
+        );
 
         syncRequestBody();
         byId("ttl-field").hidden = true;
